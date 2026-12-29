@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>意辞用户中心</title>
+<style>
+:root {
+  --bg: #15181e;
+  --card: #0b0d11;
+  --border: #232833;
+  --text: #e8eaed;
+  --muted: #8b93a1;
+  --danger: #ff6b6b;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.wrap { width: min(100%, 360px); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 14px;
+  box-shadow: 0 18px 40px rgba(0,0,0,.45);
+}
+.title { font-size: 15px; font-weight: 600; margin-bottom: 8px; color: #d7dbe3; }
+.user-info { font-size: 11px; color: var(--muted); line-height: 1.7; margin-bottom: 12px; }
+.user-info b { color: #cfd7e3; font-weight: 500; }
+
+.btn {
+  width: 100%;
+  height: 36px;
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.btn:last-child { margin-bottom: 0; }
+.btn-blue { background: #1f4f9c; }
+.btn-green { background: #1e6b3a; }
+.btn-purple { background: #3d2f7a; }
+.btn-red { background: #7a2f3a; }
+.btn-brown { background: #7a5a1e; }
+.btn-darkred { background: #6e1f35; }
+.btn-teal { background: #155e6e; }
+.btn-gray { background: #232833; color: #c9d1dd; }
+
+.modal-mask {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.65);
+  display: none;
+  align-items: center; justify-content: center;
+  padding: 16px; z-index: 100;
+}
+.modal-mask.show { display: flex; }
+.modal {
+  width: min(100%, 340px);
+  background: #0d1118;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  position: relative;
+  max-height: 90vh;
+  overflow: auto;
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.modal-title { font-size: 13px; font-weight: 600; color: #9cc4ff; }
+.modal-close {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: none; background: #1a2230; color: #a9b3c1; cursor: pointer;
+}
+.modal-sub { font-size: 11px; color: var(--muted); margin-bottom: 8px; line-height: 1.5; }
+
+.box {
+  background: #070a0f;
+  border: 1px solid #1a2230;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 11px;
+  color: #c9d1dd;
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+.box .row {
+  display: flex; justify-content: space-between; gap: 8px;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+  padding: 4px 0;
+}
+.box .row:last-child { border-bottom: none; }
+.box .row .k { color: #8b93a1; }
+.box .row .v { color: #e8eaed; }
+
+.warn-text { font-size: 11px; color: var(--danger); margin: 6px 0 8px; }
+.center-text { text-align: center; }
+.btn-sub { height: 32px; font-size: 12px; margin-bottom: 8px; }
+.btn-sub:last-child { margin-bottom: 0; }
+
+.qr-tip-box {
+  background: #14110c;
+  border: 1px solid #3a2a1a;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 11.5px;
+  color: #e3c48c;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+.qr-tip-title {
+  text-align: center;
+  color: #ff8f6b;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.qr-tip-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.btn-danger { background: #7a2a2a; }
+
+.tfa-code-box {
+  background: #122017;
+  border: 1px solid #1d3a29;
+  border-radius: 6px;
+  padding: 14px 10px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+.tfa-code {
+  font-size: 18px;
+  letter-spacing: 6px;
+  color: #52e08b;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.tfa-note { font-size: 10.5px; color: #8b93a1; }
+.tfa-error { font-size: 10.5px; color: var(--danger); margin-bottom: 8px; }
+
+.account-card {
+  background: #111823;
+  border: 1px solid #1e2a3a;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+.account-name { font-size: 11.5px; color: #dfe7f2; margin-bottom: 8px; }
+.account-actions { display: flex; gap: 8px; }
+.account-btn {
+  height: 26px; padding: 0 10px; border-radius: 4px; border: none;
+  font-size: 10.5px; font-weight: 600; cursor: pointer;
+}
+.account-btn.primary { background: #155e6e; color: #fff; }
+.account-btn.ghost { background: #1c2533; color: #9fb3cc; border: 1px solid #2a3546; }
+
+.confirm-mask {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.72);
+  display: none; align-items: center; justify-content: center;
+  z-index: 200; padding: 16px;
+}
+.confirm-mask.show { display: flex; }
+.confirm-box {
+  width: min(100%, 300px);
+  background: #0d1118;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 14px;
+  text-align: center;
+}
+.confirm-title { font-size: 13px; font-weight: 700; color: #9cc4ff; margin-bottom: 10px; }
+.confirm-text { font-size: 11.5px; color: #c9d1dd; line-height: 1.6; margin-bottom: 14px; }
+.confirm-actions { display: flex; gap: 10px; }
+.confirm-btn {
+  flex: 1; height: 32px; border-radius: 6px; border: none;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.confirm-btn.cancel { background: #1a2230; color: #c9d1dd; }
+.confirm-btn.ok { background: #1f4f9c; color: #fff; }
+
+.upload-row { display: flex; flex-direction: column; gap: 8px; }
+.file-label {
+  display: block; width: 100%; height: 36px; line-height: 36px;
+  text-align: center; border-radius: 6px;
+  background: #1f4f9c; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.file-label input { display: none; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="card">
+    <div class="title">欢迎来到意辞用户中心</div>
+    <div class="user-info">
+      当前登录用户：<b id="currentUser">未登录</b><br>
+      所属服务器：<b id="currentRegion">--</b>
+    </div>
+
+    <button class="btn btn-blue" onclick="openScanTip()">扫码登入</button>
+    <button class="btn btn-green" onclick="openModal('modal2FA')">双重验证 / 2FA</button>
+    <button class="btn btn-purple" onclick="openModal('modalMail')">辅助邮箱</button>
+    <button class="btn btn-red" onclick="openModal('modalUnban')">自助解封(已开放)</button>
+    <button class="btn btn-brown" onclick="openModal('modalService')">专属客服</button>
+    <button class="btn btn-darkred" onclick="openModal('modalRegion')">修改战区服务器</button>
+    <button class="btn btn-teal" onclick="openModal('modalAccount')">账号管理</button>
+    <button class="btn btn-gray" onclick="logout()">退出登录</button>
+  </div>
+</div>
+
+<!-- 扫码提示 -->
+<div class="modal-mask" id="modalScanTip">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">国际服登录特别提示</div>
+      <button class="modal-close" onclick="closeModal('modalScanTip')">×</button>
+    </div>
+    <div class="qr-tip-box">
+      <div class="qr-tip-title">!</div>
+      您的账号所属服务器是国际服，登录必须修改语言和时区，否则出现登录限制不予售后。
+    </div>
+    <div class="qr-tip-actions">
+      <button class="btn btn-danger" onclick="closeModal('modalScanTip'); openModal('modalScan')">我已知晓，继续扫码</button>
+    </div>
+  </div>
+</div>
+
+<!-- 扫码上传 -->
+<div class="modal-mask" id="modalScan">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">扫码登入</div>
+      <button class="modal-close" onclick="closeModal('modalScan')">×</button>
+    </div>
+    <div class="box">
+      <div class="row">
+        <span class="k">--</span>
+        <span class="k">时间：--</span>
+      </div>
+      <div style="margin-top:6px;">请先上传二维码图片进行扫码。</div>
+    </div>
+    <div class="modal-sub">请上传二维码图片，系统会根据最新扫码记录更新状态。</div>
+    <div class="box">
+      <div style="color:#9cc4ff;margin-bottom:4px;">二维码解析结果</div>
+      <div style="color:#8b93a1;">尚未解析，请先上传二维码图片。</div>
+    </div>
+    <div class="upload-row">
+      <label class="file-label">
+        上传二维码
+        <input type="file" accept="image/*" onchange="handleQrUpload(this)">
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- 2FA -->
+<div class="modal-mask" id="modal2FA">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">双重验证 / 2FA</div>
+      <button class="modal-close" onclick="closeModal('modal2FA')">×</button>
+    </div>
+    <div class="box">当前验证码会自动生成并定时刷新，可直接复制使用。</div>
+    <div class="tfa-code-box">
+      <div class="tfa-code" id="tfaCode">- - - - - -</div>
+      <div class="tfa-note">暂时无法自动刷新</div>
+    </div>
+    <div class="tfa-error">Non-base32 digit found</div>
+    <button class="btn btn-blue btn-sub" onclick="copyTfa()">复制当前验证码</button>
+    <button class="btn btn-green btn-sub" onclick="refreshTfa()">立即刷新验证码</button>
+  </div>
+</div>
+
+<!-- 辅助邮箱 -->
+<div class="modal-mask" id="modalMail">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">辅助邮箱</div>
+      <button class="modal-close" onclick="closeModal('modalMail')">×</button>
+    </div>
+    <div class="modal-sub">打开后自动拉取近 10 天邮件记录，请耐心等待。</div>
+    <div class="box">暂无邮件数据</div>
+    <button class="btn btn-purple btn-sub" onclick="loadMail()">重新加载邮件</button>
+  </div>
+</div>
+
+<!-- 自助解封 -->
+<div class="modal-mask" id="modalUnban">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">自助解封</div>
+      <button class="modal-close" onclick="closeModal('modalUnban')">×</button>
+    </div>
+    <div class="modal-sub">检测报告区域</div>
+    <div class="box">
+      <div class="row"><span class="k">查询时间</span><span class="v">2026-12-28 22:29:45</span></div>
+      <div class="row"><span class="k">隔离期状态</span><span class="v">地铁正常</span></div>
+      <div class="row"><span class="k">地铁模式等级</span><span class="v">6</span></div>
+      <div class="row"><span class="k">经典等级</span><span class="v">3</span></div>
+      <div class="row"><span class="k">账号保护模式</span><span class="v">正常</span></div>
+    </div>
+    <div class="modal-sub">解封历史记录</div>
+    <div class="box">还未使用过解封功能</div>
+    <div class="modal-sub">按钮区域</div>
+    <div class="warn-text">您的账号不是常规销售的商品</div>
+    <button class="btn btn-green btn-sub" disabled style="opacity:.55;">免费解封（不可用）</button>
+    <button class="btn btn-blue btn-sub">卡密解封</button>
+    <button class="btn btn-danger btn-sub">强制解封</button>
+  </div>
+</div>
+
+<!-- 专属客服 -->
+<div class="modal-mask" id="modalService">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">专属客服</div>
+      <button class="modal-close" onclick="closeModal('modalService')">×</button>
+    </div>
+    <div class="modal-sub">客服正忙，您已进入排队队列</div>
+    <div class="box">
+      <div style="margin-bottom:6px;">如需售后帮助，请麻烦提供：</div>
+      <div>• 订单编号：复制发我</div>
+      <div>• 卡密信息：复制发我</div>
+      <div>• 问题详情：截屏发我</div>
+    </div>
+    <div class="box">
+      <div style="margin-bottom:6px;">官方入口：</div>
+      <div>官方频道：@nbyc666</div>
+      <div>售后1：@ychnb666</div>
+      <div>售后2：@yyccnnbb</div>
+      <div>传话筒：@nbyc666bot</div>
+    </div>
+  </div>
+</div>
+
+<!-- 修改战区 -->
+<div class="modal-mask" id="modalRegion">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">修改战区服务器</div>
+      <button class="modal-close" onclick="closeModal('modalRegion')">×</button>
+    </div>
+    <div class="modal-sub">
+      切换游戏内战区（Change Server），必须保证账号大退出来，否则会失败，登录后自动提交切换请求。切换成功后 7 天冷却期内无法再次切换，请谨慎操作。
+    </div>
+    <div class="modal-sub">目标战区服务器</div>
+    <div class="box">Asia（亚洲）</div>
+    <div class="account-actions">
+      <button class="account-btn primary" style="flex:1;height:32px;">查询当前区</button>
+      <button class="account-btn primary" style="flex:1;height:32px;" onclick="openConfirmRegion()">提交切换</button>
+    </div>
+    <div class="modal-sub" style="margin-top:8px;">建议先点击「查询当前区」确认账号当前所在战区，再决定是否切换。</div>
+    <div class="box" id="regionStatus" style="display:none;">正在切换战区（登录+提交，约 6-8 秒）...</div>
+  </div>
+</div>
+
+<!-- 确认切换 -->
+<div class="confirm-mask" id="confirmRegion">
+  <div class="confirm-box">
+    <div class="confirm-title">确认切换战区</div>
+    <div class="confirm-text">
+      确认将当前账号的战区切换为「Asia（亚洲）」？<br><br>
+      切换成功后 7 天冷却期内无法再次切换。
+    </div>
+    <div class="confirm-actions">
+      <button class="confirm-btn cancel" onclick="closeConfirmRegion()">取消</button>
+      <button class="confirm-btn ok" onclick="doSwitchRegion()">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 账号管理 -->
+<div class="modal-mask" id="modalAccount">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">账号管理</div>
+      <button class="modal-close" onclick="closeModal('modalAccount')">×</button>
+    </div>
+    <div class="modal-sub">历史账号</div>
+    <div class="account-card">
+      <div class="account-name" id="accountHistoryName">暂无历史账号</div>
+      <div class="account-actions">
+        <button class="account-btn primary">切换到当前账号</button>
+        <button class="account-btn ghost">专属客服</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const u = localStorage.getItem("yici_username");
+  const r = localStorage.getItem("yici_region");
+
+  if (u) {
+    const name = u.startsWith("@") ? u : "@" + u;
+    document.getElementById("currentUser").textContent = name;
+    document.getElementById("accountHistoryName").textContent = name;
+  } else {
+    document.getElementById("currentUser").textContent = "未登录";
+    document.getElementById("accountHistoryName").textContent = "暂无历史账号";
+  }
+
+  if (r) {
+    const map = { global: "国际服", tw: "台湾服", vn: "越南服" };
+    document.getElementById("currentRegion").textContent = map[r] || "--";
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add("show"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+  function openScanTip() {
+    openModal("modalScanTip");
+  }
+
+  function handleQrUpload(input) {
+    if (!input.files || !input.files[0]) return;
+    alert("意辞：已选择二维码图片，待接后端解析与扫码确认");
+  }
+
+  function refreshTfa() {
+    document.getElementById("tfaCode").textContent = "- - - - - -";
+    alert("意辞：待接后端生成2FA验证码");
+  }
+
+  function copyTfa() {
+    const t = document.getElementById("tfaCode").textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(t);
+    alert("意辞：已复制当前验证码（占位）");
+  }
+
+  function loadMail() {
+    alert("意辞：待接后端拉取辅助邮箱近10天邮件");
+  }
+
+  function openConfirmRegion() {
+    document.getElementById("confirmRegion").classList.add("show");
+  }
+
+  function closeConfirmRegion() {
+    document.getElementById("confirmRegion").classList.remove("show");
+  }
+
+  function doSwitchRegion() {
+    closeConfirmRegion();
+    document.getElementById("regionStatus").style.display = "block";
+    alert("意辞：待接后端提交换区协议");
+  }
+
+  function logout() {
+    localStorage.removeItem("yici_username");
+    localStorage.removeItem("yici_region");
+    location.href = "login.html";
+  }
+</script>
+</body>
+</html>

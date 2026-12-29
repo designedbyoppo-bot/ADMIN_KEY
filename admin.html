@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>意辞后台 - 添加账户</title>
+<style>
+  body {
+    margin: 0;
+    background: #05070b;
+    color: #e6edf7;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 16px;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 18px; margin-bottom: 14px; color: #7fb3ff; }
+  label { display: block; font-size: 12px; color: #8b97a8; margin: 10px 0 6px; }
+  input, textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0d131d;
+    border: 1px solid #1c2635;
+    color: #e6edf7;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+  }
+  textarea { min-height: 180px; resize: vertical; font-family: monospace; }
+  button {
+    width: 100%;
+    height: 44px;
+    margin-top: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #0a79f5;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .hint { font-size: 11.5px; color: #8b97a8; line-height: 1.7; margin-top: 10px; }
+  .result {
+    margin-top: 14px;
+    white-space: pre-wrap;
+    font-size: 12px;
+    background: #0b1018;
+    border: 1px solid #1c2635;
+    border-radius: 10px;
+    padding: 12px;
+    color: #9cc4ff;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>意辞后台 · 批量添加推特账号</h1>
+
+  <label>管理员密钥（对应 Netlify 环境变量 ADMIN_KEY）</label>
+  <input id="adminKey" type="password" placeholder="输入 ADMIN_KEY">
+
+  <label>账号列表（每行一个）</label>
+  <textarea id="lines" placeholder="格式：推特用户名,服务器,2FA密钥(可选),备注(可选)
+例如：
+XSa9zg6ld4s,global
+abc123tw,tw
+xyz789vn,vn,2FA密钥,备用"></textarea>
+
+  <div class="hint">
+    服务器只能填：global（全球） / tw（台湾） / vn（越南）。<br>
+    用户名不用带 @，系统会自动去掉并转小写。<br>
+    2FA 密钥留空也可以，后面有了再补。
+  </div>
+
+  <button onclick="submitImport()">提交导入</button>
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+  const keyInput = document.getElementById('adminKey');
+  const linesInput = document.getElementById('lines');
+  const result = document.getElementById('result');
+
+  const savedKey = sessionStorage.getItem('yici_admin_key');
+  if (savedKey) keyInput.value = savedKey;
+
+  async function submitImport() {
+    const key = keyInput.value.trim();
+    sessionStorage.setItem('yici_admin_key', key);
+
+    const lines = linesInput.value.split('\n').map(s => s.trim()).filter(Boolean);
+    if (!key) return result.textContent = '请先填写管理员密钥';
+    if (lines.length === 0) return result.textContent = '请粘贴账号列表';
+
+    result.textContent = '提交中...';
+
+    try {
+      const resp = await fetch('/admin-import', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': key
+        },
+        body: JSON.stringify({ lines })
+      });
+      const data = await resp.json();
+      result.textContent = JSON.stringify(data, null, 2);
+    } catch (e) {
+      result.textContent = '请求失败：' + e.message;
+    }
+  }
+</script>
+</body>
+</html>

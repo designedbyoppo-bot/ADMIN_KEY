@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>意辞授权平台</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --bg: #05070b;
+  --card: #0d131d;
+  --border: #1c2635;
+  --text: #e6edf7;
+  --muted: #8b97a8;
+  --blue: #0a79f5;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 18px 14px 40px;
+}
+a { text-decoration: none; color: inherit; }
+.header {
+  background: linear-gradient(135deg, #0a79f5, #0ea5f5);
+  border-radius: 18px;
+  padding: 18px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-shadow: 0 10px 28px rgba(10,121,245,.28);
+  margin-bottom: 22px;
+}
+.logo {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(255,255,255,.6);
+  background: #fff;
+  flex-shrink: 0;
+}
+.logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.brand-text { text-align: left; }
+.brand-title { font-size: 19px; font-weight: 700; color: #fff; }
+.brand-title span { font-size: 12px; font-weight: 300; opacity: .85; }
+.brand-desc { font-size: 11.5px; color: rgba(255,255,255,.9); margin-top: 3px; }
+
+.center-wrap { max-width: 420px; margin: 0 auto; }
+
+.auth-card {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 16px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.auth-icon {
+  width: 52px; height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0a79f5, #0ea5f5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #fff;
+}
+.auth-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.auth-desc { font-size: 12px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+.auth-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tg-box {
+  background: #0b1018;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 12.5px;
+  color: #9fb0c4;
+  line-height: 1.9;
+  text-align: left;
+}
+.tg-box .row { margin-bottom: 2px; }
+.tg-box b { color: #7fb3ff; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="center-wrap">
+  <div class="header">
+    <div class="logo">
+      <img src="https://cdn.dbimg.app/OmO2mbO1.jpg" alt="意辞">
+    </div>
+    <div class="brand-text">
+      <div class="brand-title">意辞接码 <span>· 安全稳定</span></div>
+      <div class="brand-desc">高效授权服务 · 账号保驾护航</div>
+    </div>
+  </div>
+
+  <a href="login.html" class="auth-card">
+    <div class="auth-icon"><i class="fas fa-mobile-alt"></i></div>
+    <div class="auth-title">① 主·意辞接码</div>
+    <div class="auth-desc">点击进入登录并上传二维码授权</div>
+    <div class="auth-btn"><i class="fas fa-arrow-right"></i> 进入授权登录</div>
+  </a>
+
+  <a href="https://shop.134c.cn/shop/XXVJD0TI" class="auth-card" target="_blank" rel="noopener">
+    <div class="auth-icon" style="background:linear-gradient(135deg,#16a34a,#22c55e);"><i class="fas fa-store"></i></div>
+    <div class="auth-title">② 意辞发卡店铺</div>
+    <div class="auth-desc">意辞高权重精养号的小窝 · 134发卡网</div>
+    <div class="auth-btn" style="background:#16a34a;"><i class="fas fa-arrow-right"></i> 进入店铺</div>
+  </a>
+
+  <div class="tg-box">
+    <div class="row">官方频道：<b>@nbyc666</b></div>
+    <div class="row">交流群：<b>@yicinb886</b></div>
+    <div class="row">传话筒机器人：<b>@nbyc666bot</b></div>
+    <div class="row">售后1：<b>@ychnb666</b></div>
+    <div class="row">售后2：<b>@yyccnnbb</b></div>
+  </div>
+</div>
+
+</body>
+</html>

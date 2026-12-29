@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>意辞用户中心登录</title>
+  <style>
+    :root { color-scheme: light; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+      background: linear-gradient(180deg, #eef3ff 0%, #f7f9ff 100%);
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: 18px 14px calc(18px + env(safe-area-inset-bottom));
+      box-sizing: border-box;
+    }
+    .card {
+      width: min(100%, 420px);
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 26px rgba(29, 61, 145, 0.12);
+      padding: 22px 18px;
+      margin: auto 0;
+    }
+    h2 {
+      margin: 0 0 20px;
+      font-size: 24px;
+      text-align: left;
+      color: #1b1b1f;
+    }
+    .field { margin-bottom: 12px; }
+    .hidden { display: none; }
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: #3b3b3f;
+      font-size: 14px;
+    }
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      height: 46px;
+      padding: 0 12px;
+      border: 1px solid #d9d9d9;
+      border-radius: 10px;
+      font-size: 16px;
+      background: #fff;
+      outline: none;
+    }
+    input:focus {
+      border-color: #246bff;
+      box-shadow: 0 0 0 3px rgba(36, 107, 255, 0.12);
+    }
+    button {
+      width: 100%;
+      border: none;
+      height: 46px;
+      border-radius: 10px;
+      background: #246bff;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 2px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active { transform: scale(0.995); }
+    .msg {
+      min-height: 20px;
+      margin-top: 12px;
+      font-size: 14px;
+      color: #d7263d;
+      text-align: left;
+      line-height: 1.45;
+    }
+    .region-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .region-btn {
+      height: 46px;
+      border-radius: 10px;
+      border: 1px solid #d9d9d9;
+      background: #fff;
+      color: #3b3b3f;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 0;
+      padding: 0;
+      transition: all 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .region-btn.active {
+      background: #246bff;
+      border-color: #246bff;
+      color: #fff;
+      font-weight: 600;
+    }
+    @media (min-width: 768px) {
+      body { padding: 28px; }
+      .card { padding: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>意辞用户中心登录</h2>
+    <form id="loginForm">
+
+      <div class="field">
+        <label>选择服务器</label>
+        <div class="region-group" id="regionGroup">
+          <button type="button" class="region-btn active" data-region="global">全球服</button>
+          <button type="button" class="region-btn" data-region="tw">台湾服</button>
+          <button type="button" class="region-btn" data-region="vn">越南服</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="username">游戏账号</label>
+        <input id="username" name="username" type="text" placeholder="请输入推特账号或谷歌账号" autocomplete="username" required>
+      </div>
+      <div class="field hidden" id="passwordField">
+        <label for="password">独立密码</label>
+        <input id="password" name="password" type="password" placeholder="请输入独立密码" autocomplete="current-password">
+      </div>
+      <div class="field hidden" id="newPasswordField">
+        <label for="newPassword">设置独立密码</label>
+        <input id="newPassword" name="new_password" type="password" placeholder="请设置独立密码" autocomplete="new-password">
+      </div>
+      <div class="field hidden" id="confirmPasswordField">
+        <label for="confirmPassword">确认独立密码</label>
+        <input id="confirmPassword" name="confirm_password" type="password" placeholder="请再次输入独立密码" autocomplete="new-password">
+      </div>
+      <button type="submit" id="submitBtn">下一步</button>
+    </form>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const msg = document.getElementById("msg");
+    const passwordField = document.getElementById("passwordField");
+    const passwordInput = document.getElementById("password");
+    const newPasswordField = document.getElementById("newPasswordField");
+    const confirmPasswordField = document.getElementById("confirmPasswordField");
+    const newPasswordInput = document.getElementById("newPassword");
+    const confirmPasswordInput = document.getElementById("confirmPassword");
+    const usernameInput = document.getElementById("username");
+    const submitBtn = document.getElementById("submitBtn");
+    const regionGroup = document.getElementById("regionGroup");
+
+    let loginStage = "check";
+    let selectedRegion = "global";
+    const query = new URLSearchParams(window.location.search);
+
+    regionGroup.addEventListener("click", (e) => {
+      const btn = e.target.closest(".region-btn");
+      if (!btn) return;
+      regionGroup.querySelectorAll(".region-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedRegion = btn.dataset.region;
+      if (loginStage !== "check") switchToCheckUser();
+      msg.textContent = "";
+    });
+
+    function switchToPasswordLogin() {
+      loginStage = "password_login";
+      passwordField.classList.remove("hidden");
+      newPasswordField.classList.add("hidden");
+      confirmPasswordField.classList.add("hidden");
+      usernameInput.readOnly = false;
+      submitBtn.textContent = "登录";
+      passwordInput.focus();
+    }
+
+    function switchToSetPassword() {
+      loginStage = "set_password";
+      passwordField.classList.add("hidden");
+      newPasswordField.classList.remove("hidden");
+      confirmPasswordField.classList.remove("hidden");
+      usernameInput.readOnly = true;
+      submitBtn.textContent = "设置并进入";
+      newPasswordInput.focus();
+    }
+
+    function switchToCheckUser() {
+      loginStage = "check";
+      passwordField.classList.add("hidden");
+      newPasswordField.classList.add("hidden");
+      confirmPasswordField.classList.add("hidden");
+      usernameInput.readOnly = false;
+      passwordInput.value = "";
+      newPasswordInput.value = "";
+      confirmPasswordInput.value = "";
+      submitBtn.textContent = "下一步";
+      msg.textContent = "";
+    }
+
+    (function initByQuery() {
+      const usernameFromQuery = String(query.get("username") || "").trim();
+      const regionFromQuery = String(query.get("region") || "").trim();
+      if (usernameFromQuery) {
+        usernameInput.value = usernameFromQuery;
+      }
+      if (regionFromQuery && ["global", "tw", "vn"].includes(regionFromQuery)) {
+        selectedRegion = regionFromQuery;
+        regionGroup.querySelectorAll(".region-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.region === regionFromQuery);
+        });
+      }
+      if (query.get("need_password") === "1") {
+        switchToPasswordLogin();
+        if (usernameFromQuery) {
+          usernameInput.readOnly = true;
+        }
+        msg.style.color = "#d7263d";
+        msg.textContent = "切换账号需要先验证密码，请输入后继续登录";
+      }
+    })();
+
+    usernameInput.addEventListener("input", () => {
+      if (loginStage !== "check") {
+        switchToCheckUser();
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.textContent = "";
+      const username = usernameInput.value.trim();
+
+      if (!username) {
+        msg.style.color = "#d7263d";
+        msg.textContent = "请输入用户名";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.set("username", username);
+      formData.set("region", selectedRegion);
+
+      let endpoint = "/login";
+
+      if (loginStage === "set_password") {
+        endpoint = "/set-password";
+        formData.set("new_password", newPasswordInput.value);
+        formData.set("confirm_password", confirmPasswordInput.value);
+      } else if (loginStage === "password_login") {
+        formData.set("password", passwordInput.value);
+      }
+
+      try {
+        const resp = await fetch(endpoint, { method: "POST", body: formData });
+        const data = await resp.json();
+
+        if (data.ok) {
+          msg.style.color = "#22863a";
+          msg.textContent = data.message;
+          setTimeout(() => {
+            window.location.href = "/center";
+          }, 400);
+        } else {
+          msg.style.color = "#d7263d";
+          msg.textContent = data.message || "登录失败";
+
+          if (data.user_not_found) {
+            switchToCheckUser();
+            msg.style.color = "#d7263d";
+            msg.textContent = data.message || "无该用户";
+          } else if (data.region_mismatch) {
+            switchToCheckUser();
+            msg.style.color = "#d7263d";
+            msg.textContent = data.message || "该账号不属于所选服务器";
+          } else if (data.need_password) {
+            switchToPasswordLogin();
+          } else if (data.need_set_password) {
+            switchToSetPassword();
+          }
+        }
+      } catch (err) {
+        msg.style.color = "#d7263d";
+        msg.textContent = "请求失败，请稍后再试";
+      }
+    });
+  </script>
+</body>
+</html>
